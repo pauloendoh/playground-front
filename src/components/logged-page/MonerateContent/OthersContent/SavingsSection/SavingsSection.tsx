@@ -1,5 +1,6 @@
-import { Button, Flex, ScrollArea, Text } from '@mantine/core'
+import { Button, Flex, ScrollArea, Text, Tooltip } from '@mantine/core'
 import { useMemo } from 'react'
+import { DateTime } from 'luxon'
 import { useSavingsQuery } from '../../../../../hooks/react-query/monerate/saving/useSavingsQuery'
 import useAverageMonthlyGrowthModalStore from '../../../../../hooks/zustand/modals/useAverageMonthlyGrowthModalStore'
 import useSavingModalStore from '../../../../../hooks/zustand/modals/useSavingModalStore'
@@ -24,6 +25,17 @@ const SavingsSection = (props: Props) => {
     useAverageMonthlyGrowthModalStore()
 
   const averageMonthlyGrowth = useAverageMonthlyGrowth()
+
+  const averageSinceLabel = useMemo(() => {
+    const selectedSaving = savings?.find(
+      (s) => s.selectedAsAverageMonthlyGrowth
+    )
+    if (!selectedSaving) return 'No saving selected as starting point'
+    // luxon rounds (timeago.js floors: 3 months -> "2 months ago")
+    return `Since ${DateTime.fromISO(selectedSaving.date).toRelative({
+      locale: 'en',
+    })}`
+  }, [savings])
 
   return (
     <MyPaper>
@@ -51,7 +63,17 @@ const SavingsSection = (props: Props) => {
 
       <FlexVCenter justify={'space-between'} mt={16}>
         <FlexVCenter gap={4}>
-          <Text>+ R$ {averageMonthlyGrowth.toFixed(0)} per month</Text>
+          <Tooltip label={averageSinceLabel} withArrow>
+            <Text
+              sx={{
+                cursor: 'help',
+                textDecoration: 'underline dotted',
+                textUnderlineOffset: 3,
+              }}
+            >
+              + R$ {averageMonthlyGrowth.toFixed(0)} per month
+            </Text>
+          </Tooltip>
         </FlexVCenter>
 
         <Button
