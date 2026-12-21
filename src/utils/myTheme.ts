@@ -1,6 +1,12 @@
 import { MantineThemeOverride } from '@mantine/core'
 
+// No Helvetica: on Linux it can resolve to bitmap fonts Chrome renders invisible
+const fontFamily =
+  '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji"'
+
 export const myTheme: MantineThemeOverride = {
+  fontFamily,
+  headings: { fontFamily },
   primaryColor: 'primary',
   colors: {
     primary: [
