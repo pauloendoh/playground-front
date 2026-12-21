@@ -1,10 +1,11 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { upsert } from 'endoh-utils'
 import gql from 'graphql-tag'
 import { NhAuthorFragment } from '../../../graphql/generated/graphql'
 import { sdk } from '../../../graphql/sdk'
 import { myNotifications } from '../../../utils/mantine/myNotifications'
 import { queryKeys } from '../../../utils/queryKeys'
+import { useSetQueryDataSafely } from '../useSetQueryDataSafely'
 
 gql`
   mutation ToggleNhAuthorMutation($data: String!) {
@@ -15,7 +16,7 @@ gql`
 `
 
 export const useToggleAuthorCheckMutation = () => {
-  const queryClient = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   return useMutation(
     async (authorUrl: string) => {
@@ -26,10 +27,10 @@ export const useToggleAuthorCheckMutation = () => {
         .then((res) => res.toggleNhAuthorMutation)
     },
     {
-      onSuccess: (saved) => {
+      onSuccess: async (saved) => {
         myNotifications.success('NhAuthor saved!')
         if (!saved) return
-        queryClient.setQueryData<NhAuthorFragment[]>(
+        await setQueryDataSafely<NhAuthorFragment[]>(
           queryKeys.nhAuthors,
           (curr) =>
             upsert(curr, saved, (currItem) => currItem.url === saved.url)

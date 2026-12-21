@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { plainToClass } from 'class-transformer'
 import { upsert } from 'endoh-utils'
 import gql from 'graphql-tag'
@@ -7,6 +7,7 @@ import { sdk } from '../../../../graphql/sdk'
 import { MyIssueInput } from '../../../../types/domains/monerate/issue/MyIssueInput'
 import { myNotifications } from '../../../../utils/mantine/myNotifications'
 import { queryKeys } from '../../../../utils/queryKeys'
+import { useSetQueryDataSafely } from '../../useSetQueryDataSafely'
 
 gql`
   mutation SaveIssueMutation($data: IssueInput!) {
@@ -17,7 +18,7 @@ gql`
 `
 
 export const useSaveIssueMutation = () => {
-  const queryClient = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   return useMutation(
     async (data: MyIssueInput) => {
@@ -33,10 +34,10 @@ export const useSaveIssueMutation = () => {
         .then((res) => res.saveIssueMutation)
     },
     {
-      onSuccess: (saved) => {
+      onSuccess: async (saved) => {
         myNotifications.success('Issue saved!')
         if (!saved) return
-        queryClient.setQueryData<IssueFragment[]>(queryKeys.issues, (curr) =>
+        await setQueryDataSafely<IssueFragment[]>(queryKeys.issues, (curr) =>
           upsert(curr, saved, (currItem) => currItem.id === saved.id)
         )
       },

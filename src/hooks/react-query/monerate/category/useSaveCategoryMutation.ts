@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { plainToClass } from 'class-transformer'
 import { upsert } from 'endoh-utils'
 import gql from 'graphql-tag'
@@ -7,6 +7,7 @@ import { sdk } from '../../../../graphql/sdk'
 import { myNotifications } from '../../../../utils/mantine/myNotifications'
 import { queryKeys } from '../../../../utils/queryKeys'
 import MyCategoryInput from './types/MyCategoryInput'
+import { useSetQueryDataSafely } from '../../useSetQueryDataSafely'
 
 gql`
   mutation SaveCategoryMutation($data: CategoryInput!) {
@@ -17,7 +18,7 @@ gql`
 `
 
 export const useSaveCategoryMutation = () => {
-  const queryClient = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   return useMutation(
     async (data: MyCategoryInput) => {
@@ -31,11 +32,11 @@ export const useSaveCategoryMutation = () => {
         .then((res) => res.saveCategoryMutation)
     },
     {
-      onSuccess: (saved) => {
+      onSuccess: async (saved) => {
         myNotifications.success('Category saved!')
 
         if (!saved) return
-        queryClient.setQueryData<CategoryFragment[]>(
+        await setQueryDataSafely<CategoryFragment[]>(
           queryKeys.categories,
           (curr) => upsert(curr, saved, (currItem) => currItem.id === saved.id)
         )

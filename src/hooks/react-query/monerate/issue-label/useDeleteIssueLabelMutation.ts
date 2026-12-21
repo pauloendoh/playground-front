@@ -1,10 +1,11 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { deleteFromArray } from 'endoh-utils'
 import gql from 'graphql-tag'
 import { IssueLabelFragment } from '../../../../graphql/generated/graphql'
 import { sdk } from '../../../../graphql/sdk'
 import { myNotifications } from '../../../../utils/mantine/myNotifications'
 import { queryKeys } from '../../../../utils/queryKeys'
+import { useSetQueryDataSafely } from '../../useSetQueryDataSafely'
 
 gql`
   mutation DeleteIssueLabelMutation($deleteIssueLabelMutationId: String!) {
@@ -13,7 +14,7 @@ gql`
 `
 
 export const useDeleteIssueLabelMutation = () => {
-  const queryClient = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   return useMutation(
     (id: string) =>
@@ -23,8 +24,8 @@ export const useDeleteIssueLabelMutation = () => {
         })
         .then((res) => res.deleteIssueLabelMutation),
     {
-      onSuccess: (_, id) => {
-        queryClient.setQueryData<IssueLabelFragment[]>(
+      onSuccess: async (_, id) => {
+        await setQueryDataSafely<IssueLabelFragment[]>(
           queryKeys.issueLabels,
           (curr) => deleteFromArray(curr, (currItem) => currItem.id === id)
         )

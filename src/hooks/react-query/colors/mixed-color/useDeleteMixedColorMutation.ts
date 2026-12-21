@@ -1,10 +1,11 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { deleteFromArray } from 'endoh-utils'
 import gql from 'graphql-tag'
 import { MixedColorFragment } from '../../../../graphql/generated/graphql'
 import { sdk } from '../../../../graphql/sdk'
 import { myNotifications } from '../../../../utils/mantine/myNotifications'
 import { queryKeys } from '../../../../utils/queryKeys'
+import { useSetQueryDataSafely } from '../../useSetQueryDataSafely'
 
 gql`
   mutation DeleteMixedColorMutation($mixedColorId: String!) {
@@ -13,7 +14,7 @@ gql`
 `
 
 export const useDeleteMixedColorMutation = () => {
-  const queryClient = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   return useMutation(
     (id: string) =>
@@ -23,8 +24,8 @@ export const useDeleteMixedColorMutation = () => {
         })
         .then((res) => res.deleteMixedColorMutation),
     {
-      onSuccess: (_, id) => {
-        queryClient.setQueryData<MixedColorFragment[]>(
+      onSuccess: async (_, id) => {
+        await setQueryDataSafely<MixedColorFragment[]>(
           queryKeys.mixedColors,
           (curr) => deleteFromArray(curr, (currItem) => currItem.id === id)
         )

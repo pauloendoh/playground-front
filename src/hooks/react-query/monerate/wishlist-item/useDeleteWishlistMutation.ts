@@ -1,10 +1,11 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { deleteFromArray } from 'endoh-utils'
 import gql from 'graphql-tag'
 import { WishlistItemFragment } from '../../../../graphql/generated/graphql'
 import { sdk } from '../../../../graphql/sdk'
 import { myNotifications } from '../../../../utils/mantine/myNotifications'
 import { queryKeys } from '../../../../utils/queryKeys'
+import { useSetQueryDataSafely } from '../../useSetQueryDataSafely'
 
 gql`
   mutation DeleteWishlistMutation($deleteWishlistMutationId: String!) {
@@ -13,7 +14,7 @@ gql`
 `
 
 export const useDeleteWishlistMutation = () => {
-  const queryClient = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   return useMutation(
     (id: string) =>
@@ -23,10 +24,8 @@ export const useDeleteWishlistMutation = () => {
         })
         .then((res) => res.deleteWishlistMutation),
     {
-      onSuccess: (_, id) => {
-        queryClient.cancelQueries(queryKeys.wishlistItems)
-
-        queryClient.setQueryData<WishlistItemFragment[]>(
+      onSuccess: async (_, id) => {
+        await setQueryDataSafely<WishlistItemFragment[]>(
           queryKeys.wishlistItems,
           (curr) => deleteFromArray(curr, (currItem) => currItem.id === id)
         )

@@ -1,10 +1,11 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { deleteFromArray } from 'endoh-utils'
 import gql from 'graphql-tag'
 import { CurrentSavingFragment } from '../../../../graphql/generated/graphql'
 import { sdk } from '../../../../graphql/sdk'
 import { myNotifications } from '../../../../utils/mantine/myNotifications'
 import { queryKeys } from '../../../../utils/queryKeys'
+import { useSetQueryDataSafely } from '../../useSetQueryDataSafely'
 
 gql`
   mutation DeleteSavingMutation($savingId: String!) {
@@ -13,7 +14,7 @@ gql`
 `
 
 export const useDeleteSavingMutation = () => {
-  const queryClient = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   return useMutation(
     (id: string) =>
@@ -23,8 +24,8 @@ export const useDeleteSavingMutation = () => {
         })
         .then((res) => res.deleteSavingMutation),
     {
-      onSuccess: (_, id) => {
-        queryClient.setQueryData<CurrentSavingFragment[]>(
+      onSuccess: async (_, id) => {
+        await setQueryDataSafely<CurrentSavingFragment[]>(
           queryKeys.currentSavings,
           (curr) => deleteFromArray(curr, (currItem) => currItem.id === id)
         )

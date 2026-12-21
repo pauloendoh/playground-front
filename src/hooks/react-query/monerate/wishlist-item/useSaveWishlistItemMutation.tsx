@@ -1,5 +1,5 @@
 import { Text } from '@mantine/core'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { upsert } from 'endoh-utils'
 import gql from 'graphql-tag'
 import { WishlistItemFragment } from '../../../../graphql/generated/graphql'
@@ -8,6 +8,7 @@ import { MyWishlistItemValidInput } from '../../../../types/domains/monerate/wis
 import { myNotifications } from '../../../../utils/mantine/myNotifications'
 import { queryKeys } from '../../../../utils/queryKeys'
 import { useWishlistItemModalStore } from '../../../zustand/modals/useWishlistItemModalStore'
+import { useSetQueryDataSafely } from '../../useSetQueryDataSafely'
 
 gql`
   mutation SaveWishlistItemMutation($data: WishlistItemValidInput!) {
@@ -18,7 +19,7 @@ gql`
 `
 
 export const useSaveWishlistItemMutation = () => {
-  const queryClient = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   const { openModal } = useWishlistItemModalStore()
 
@@ -32,7 +33,7 @@ export const useSaveWishlistItemMutation = () => {
         })
         .then((res) => res.saveWishlistItemMutation),
     {
-      onSuccess: (saved) => {
+      onSuccess: async (saved) => {
         myNotifications.success(
           <Text component="span">
             Wishlist item saved!{' '}
@@ -53,8 +54,7 @@ export const useSaveWishlistItemMutation = () => {
         )
         if (!saved) return
 
-        queryClient.cancelQueries(queryKeys.wishlistItems)
-        queryClient.setQueryData<WishlistItemFragment[]>(
+        await setQueryDataSafely<WishlistItemFragment[]>(
           queryKeys.wishlistItems,
           (curr) => upsert(curr, saved, (currItem) => currItem.id === saved.id)
         )

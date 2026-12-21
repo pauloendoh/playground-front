@@ -1,10 +1,11 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { upsert } from 'endoh-utils'
 import gql from 'graphql-tag'
 import { MixedColorFragment } from '../../../../graphql/generated/graphql'
 import { sdk } from '../../../../graphql/sdk'
 import { MyMixedColorInput } from '../../../../types/domains/colors/mixed-color/MyMixedColorInput'
 import { queryKeys } from '../../../../utils/queryKeys'
+import { useSetQueryDataSafely } from '../../useSetQueryDataSafely'
 
 gql`
   mutation SaveMixedColorMutation($data: MixedColorInput!) {
@@ -15,7 +16,7 @@ gql`
 `
 
 export const useSaveMixedColorMutation = () => {
-  const queryClient = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   return useMutation(
     async (data: MyMixedColorInput) => {
@@ -32,10 +33,10 @@ export const useSaveMixedColorMutation = () => {
         .then((res) => res.saveMixedColorMutation)
     },
     {
-      onSuccess: (saved) => {
+      onSuccess: async (saved) => {
         // myNotifications.success('MixedColor saved!')
         if (!saved) return
-        queryClient.setQueryData<MixedColorFragment[]>(
+        await setQueryDataSafely<MixedColorFragment[]>(
           queryKeys.mixedColors,
           (curr) => upsert(curr, saved, (currItem) => currItem.id === saved.id)
         )
