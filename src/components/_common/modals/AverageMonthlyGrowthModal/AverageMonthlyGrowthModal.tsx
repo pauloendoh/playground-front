@@ -6,7 +6,7 @@ import { useSelectSavingAsAverageMonthlyGrowthMutation } from '../../../../hooks
 import { MyIssueInput } from '../../../../types/domains/monerate/issue/MyIssueInput'
 import FlexCol from '../../flex/FlexCol'
 import FlexVCenter from '../../flex/FlexVCenter'
-import SaveCancelButtons from '../../inputs/SaveCancelButtons'
+import CancelSaveButtons from '../../inputs/CancelSaveButtons'
 
 type Props = {
   isOpen: boolean
@@ -73,8 +73,8 @@ export default function AverageMonthlyGrowthModal(props: Props) {
           ))}
         </FlexCol>
 
-        <FlexVCenter mt={32}>
-          <SaveCancelButtons
+        <FlexVCenter mt={32} justify="flex-end">
+          <CancelSaveButtons
             onSave={() => {
               if (!selectedSavingId) return
               mutate(selectedSavingId, {

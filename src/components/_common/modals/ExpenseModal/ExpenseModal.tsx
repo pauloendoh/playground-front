@@ -15,7 +15,7 @@ import useExpenseFilterStore from '../../../../hooks/zustand/useExpenseFilterSto
 import { MyExpenseInput } from '../../../../types/domains/monerate/expense/MyExpenseInput'
 import { useValueInHoursSpan } from '../../../monerate-page/ExpensesContent/RecurrentExpensesSection/ExpenseButtonItem/useValueInHoursSpan/useValueInHoursSpan'
 import MyTextInput from '../../inputs/MyTextInput'
-import SaveCancelButtons from '../../inputs/SaveCancelButtons'
+import CancelSaveButtons from '../../inputs/CancelSaveButtons'
 import { Span } from '../../text/Span'
 import CategoriesSelector from './CategoriesSelector/CategoriesSelector'
 import { ExpenseMoreMenu } from './ExpenseMoreMenu/ExpenseMoreMenu'
@@ -199,8 +199,8 @@ export default function ExpenseModal(props: Props) {
           minRows={2}
         />
 
-        <Flex align="center" justify="space-between" mt={16}>
-          <SaveCancelButtons
+        <Flex align="center" justify="flex-end" mt={16}>
+          <CancelSaveButtons
             onCancel={handleClose}
             onEnabledAndCtrlEnter={handleSubmit(onSubmit)}
             isLoading={isLoading}

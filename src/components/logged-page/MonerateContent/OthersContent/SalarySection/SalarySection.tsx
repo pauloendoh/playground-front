@@ -10,7 +10,7 @@ import {
 import FlexCol from '../../../../_common/flex/FlexCol'
 import FlexVCenter from '../../../../_common/flex/FlexVCenter'
 import MyTextInput from '../../../../_common/inputs/MyTextInput'
-import SaveCancelButtons from '../../../../_common/inputs/SaveCancelButtons'
+import CancelSaveButtons from '../../../../_common/inputs/CancelSaveButtons'
 import MyPaper from '../../../../_common/overrides/MyPaper'
 import { useMoneyPerHour } from './useMoneyPerHour/useMoneyPerHour'
 
@@ -115,7 +115,8 @@ const SalarySection = (props: Props) => {
             placeholder='e.g. "I work 8 hours per day, 5 days per week"'
           />
 
-          <SaveCancelButtons
+          <CancelSaveButtons
+            saveFirst
             onEnabledAndCtrlEnter={() => {
               submitSave(form.getValues())
             }}

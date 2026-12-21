@@ -15,7 +15,7 @@ import { useSaveIssueMutation } from '../../../../hooks/react-query/monerate/iss
 import { useMyMediaQuery } from '../../../../hooks/useMyMediaQuery'
 import { MyIssueInput } from '../../../../types/domains/monerate/issue/MyIssueInput'
 import FlexCol from '../../flex/FlexCol'
-import SaveCancelButtons from '../../inputs/SaveCancelButtons'
+import CancelSaveButtons from '../../inputs/CancelSaveButtons'
 import IssueLabelsSelector from './IssueLabelsSelector/IssueLabelsSelector'
 import { IssueMoreMenu } from './IssueMoreMenu/IssueMoreMenu'
 
@@ -155,8 +155,8 @@ export default function IssueModal(props: Props) {
             </Grid.Col>
           </Grid>
 
-          <Flex align="center" justify="space-between" mt={24}>
-            <SaveCancelButtons
+          <Flex align="center" justify="flex-end" mt={24}>
+            <CancelSaveButtons
               onCancel={() => props.onClose()}
               onEnabledAndCtrlEnter={handleSubmit(onSubmit)}
               isLoading={isLoading}

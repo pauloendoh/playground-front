@@ -149,7 +149,7 @@ export default function RecipeModal(props: Props) {
           error={errors.description?.message}
         />
 
-        <Flex align="center" justify="space-between" mt={16}>
+        <Flex align="center" justify="flex-end" mt={16}>
           <Button type="submit">Save</Button>
         </Flex>
       </form>

@@ -14,7 +14,7 @@ import { useSaveWishlistItemMutation } from '../../../../hooks/react-query/moner
 import { useWishlistItemModalStore } from '../../../../hooks/zustand/modals/useWishlistItemModalStore'
 import { MyWishlistItemValidInput } from '../../../../types/domains/monerate/wishlist-item/MyWishlistItemValidInput'
 import MyTextInput from '../../inputs/MyTextInput'
-import SaveCancelButtons from '../../inputs/SaveCancelButtons'
+import CancelSaveButtons from '../../inputs/CancelSaveButtons'
 import { WishlistItemMoreMenu } from './WishlistItemMoreMenu/WishlistItemMoreMenu'
 
 const resolver = classValidatorResolver(MyWishlistItemValidInput)
@@ -127,8 +127,8 @@ export default function WishlistItemModal() {
           </Grid.Col>
         </Grid>
 
-        <Flex align="center" justify="space-between" mt={16}>
-          <SaveCancelButtons
+        <Flex align="center" justify="flex-end" mt={16}>
+          <CancelSaveButtons
             onEnabledAndCtrlEnter={handleSubmit(onSubmit)}
             isLoading={isLoading}
             onCancel={() => onClose()}
